@@ -11,11 +11,15 @@ import 'vision.dart';
 import 'dental.dart';
 import 'medcine.dart';
 import 'appoinments.dart';
-void main() {
-  runApp(const MyApp());
-}
+import 'package:flutter/material.dart';
+import 'package:medical/login.dart';
+import 'registration.dart';
+
+void main() => runApp(const MyApp());
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -23,20 +27,17 @@ class MyApp extends StatelessWidget {
       title: 'Medical AI Assistant',
       themeMode: ThemeMode.system,
       theme: ThemeData(
+        useMaterial3: true,
         brightness: Brightness.light,
-        scaffoldBackgroundColor: const Color(0xFFF8FAF9),
-        primaryColor: const Color(0xFF0D9488),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF0D9488),
-          brightness: Brightness.light,
-        ),
+        scaffoldBackgroundColor: _Pal.light.bg,
+        colorScheme: ColorScheme.fromSeed(seedColor: _Pal.light.accent),
       ),
       darkTheme: ThemeData(
+        useMaterial3: true,
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF0B131E),
-        primaryColor: const Color(0xFF14B8A6),
+        scaffoldBackgroundColor: _Pal.dark.bg,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF14B8A6),
+          seedColor: _Pal.dark.accent,
           brightness: Brightness.dark,
         ),
       ),
@@ -44,259 +45,93 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+
+/// Colour tokens for light and dark mode.
+class _Pal {
+  final Color bg, surface, ink, muted, border, accent, accentSoft, alert;
+  const _Pal({
+    required this.bg,
+    required this.surface,
+    required this.ink,
+    required this.muted,
+    required this.border,
+    required this.accent,
+    required this.accentSoft,
+    required this.alert,
+  });
+
+  static const light = _Pal(
+    bg: Color(0xFFF4F8F6),
+    surface: Colors.white,
+    ink: Color(0xFF0B2B2A),
+    muted: Color(0xFF5B7270),
+    border: Color(0xFFDCE7E3),
+    accent: Color(0xFF0F766E),
+    accentSoft: Color(0xFFD5EFE8),
+    alert: Color(0xFFE5533F),
+  );
+
+  static const dark = _Pal(
+    bg: Color(0xFF0A1514),
+    surface: Color(0xFF12211F),
+    ink: Color(0xFFEAF5F2),
+    muted: Color(0xFF93AAA6),
+    border: Color(0xFF223634),
+    accent: Color(0xFF2DD4BF),
+    accentSoft: Color(0xFF123B37),
+    alert: Color(0xFFFF7A66),
+  );
+
+  static _Pal of(BuildContext c) =>
+      Theme.of(c).brightness == Brightness.dark ? dark : light;
+}
+
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
+
+  void _login(BuildContext c) => Navigator.push(
+      c, MaterialPageRoute(builder: (_) => const LoginScreen()));
+
+  void _signUp(BuildContext c) => Navigator.push(
+      c, MaterialPageRoute(builder: (_) => const RegistrationScreen()));
+
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primaryTeal = const Color(0xFF0D9488);
-    final primaryEmerald = const Color(0xFF10B981);
+    final p = _Pal.of(context);
+
     return Scaffold(
       body: SafeArea(
         child: LayoutBuilder(
-          builder: (context, constraints) {
+          builder: (context, box) {
+            final wide = box.maxWidth >= 900;
+            final pad = wide ? 40.0 : 20.0;
+
+            final copy = _Copy(p: p, wide: wide, onLogin: () => _login(context), onSignUp: () => _signUp(context));
+            final hero = _Hero(p: p);
+
             return SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
+              padding: EdgeInsets.symmetric(horizontal: pad, vertical: 24),
               child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 22.0, vertical: 16.0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      // ── Top Header Section ──
-                      Column(
-                        children: [
-                          const SizedBox(height: 6),
-                          
-                          // 1. Live AI Status Pill
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                            decoration: BoxDecoration(
-                              color: isDark 
-                                  ? const Color(0xFF1E293B) 
-                                  : primaryTeal.withOpacity(0.08),
-                              borderRadius: BorderRadius.circular(30),
-                              border: Border.all(
-                                color: isDark 
-                                    ? Colors.teal.withOpacity(0.3) 
-                                    : primaryTeal.withOpacity(0.2),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const SizedBox(width: 8),
-                                
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          // 2. Rich Main Headline
-                          RichText(
-                            textAlign: TextAlign.center,
-                            text: TextSpan(
-                              style: TextStyle(
-                                fontSize: 32,
-                                fontWeight: FontWeight.w800,
-                                height: 1.2,
-                                letterSpacing: -0.5,
-                                color: isDark ? Colors.white : const Color(0xFF0F172A),
-                              ),
-                              children: [
-                                const TextSpan(text: 'Smarter Health,'),
-                                TextSpan(
-                                  text: 'Powered by AI',
-                                  style: TextStyle(
-                                    foreground: Paint()
-                                      ..shader = const LinearGradient(
-                                        colors: [Color(0xFF0D9488), Color(0xFF10B981)],
-                                      ).createShader(
-                                        const Rect.fromLTWH(0.0, 0.0, 200.0, 70.0),
-                                      ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          // 3. Subtitle
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                            child: Text(
-                              'Instant AI diagnostics, certified doctor consultations, and smart vitals monitoring at your fingertips.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                height: 1.45,
-                                color: isDark ? Colors.grey[400] : const Color(0xFF64748B),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      // ── Center Hero Visual with Floating Glass Cards ──
-                      _buildHeroIllustration(isDark, primaryTeal, primaryEmerald),
-                      const SizedBox(height: 20),
-                      // ── Feature Breakdown Cards ──
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildFeatureCard(
-                              icon: Icons.psychology_outlined,
-                              accentColor: const Color(0xFF0D9488),
-                              title: 'AI Analysis',
-                              subtitle: 'Instant check',
-                              isDark: isDark,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _buildFeatureCard(
-                              icon: Icons.medical_services_outlined,
-                              accentColor: const Color(0xFF3B82F6),
-                              title: 'Top Doctors',
-                              subtitle: '500+ verified',
-                              isDark: isDark,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _buildFeatureCard(
-                              icon: Icons.monitor_heart_outlined,
-                              accentColor: const Color(0xFFEF4444),
-                              title: 'Live Vitals',
-                              subtitle: '24/7 tracker',
-                              isDark: isDark,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-                      // ── Carousel Indicators ──
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            width: 28,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF0D9488), Color(0xFF10B981)],
-                              ),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          _buildDot(isDark),
-                          const SizedBox(width: 6),
-                          _buildDot(isDark),
-                        ],
-                      ),
-                      const SizedBox(height: 22),
-                      // ── Bottom Action & Authentication ──
-                      Column(
-                        children: [
-                          // Primary Gradient Action Button
-                          Container(
-                            width: double.infinity,
-                            height: 56,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(28),
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF0D9488), Color(0xFF10B981)],
-                                begin: Alignment.centerLeft,
-                                end: Alignment.centerRight,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF10B981).withOpacity(0.35),
-                                  blurRadius: 18,
-                                  offset: const Offset(0, 8),
-                                ),
-                              ],
-                            ),
-                            child: Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(28),
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(builder: (context) => const LoginScreen()),
-                                  );
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Text(
-                                        'Get Started',
-                                        style: TextStyle(
-                                          fontSize: 16.5,
-                                          fontWeight: FontWeight.w700,
-                                          color: Colors.white,
-                                          letterSpacing: 0.3,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Container(
-                                        padding: const EdgeInsets.all(5),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white.withOpacity(0.2),
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: const Icon(
-                                          Icons.arrow_forward_rounded,
-                                          size: 16,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          // Secondary Footer Link
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                constraints: BoxConstraints(minHeight: box.maxHeight - 48),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1120),
+                    child: wide
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Text(
-                                "Don't have an account? ",
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  color: isDark ? Colors.grey[400] : const Color(0xFF64748B),
-                                ),
-                              ),
-                              GestureDetector(
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => const RegistrationScreen(),
-                                    ),
-                                  );
-                                },
-                                child: Text(
-                                  'Sign Up',
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: isDark ? const Color(0xFF5EEAD4) : const Color(0xFF0D9488),
-                                  ),
-                                ),
-                              ),
+                              Expanded(flex: 11, child: copy),
+                              const SizedBox(width: 56),
+                              Expanded(flex: 10, child: hero),
+                            ],
+                          )
+                        : Column(
+                            children: [
+                              hero,
+                              const SizedBox(height: 28),
+                              copy,
                             ],
                           ),
-                          const SizedBox(height: 4),
-                        ],
-                      ),
-                    ],
                   ),
                 ),
               ),
@@ -306,258 +141,429 @@ class WelcomeScreen extends StatelessWidget {
       ),
     );
   }
-  // ── Hero Visual with Floating Glass Cards ──
-  Widget _buildHeroIllustration(bool isDark, Color primaryTeal, Color primaryEmerald) {
-    return Center(
-      child: SizedBox(
-        width: 320,
-        height: 250,
-        child: Stack(
-          alignment: Alignment.center,
-          clipBehavior: Clip.none,
+}
+
+// ───────────────────────── Text + actions ─────────────────────────
+
+class _Copy extends StatelessWidget {
+  final _Pal p;
+  final bool wide;
+  final VoidCallback onLogin, onSignUp;
+  const _Copy({required this.p, required this.wide, required this.onLogin, required this.onSignUp});
+
+  @override
+  Widget build(BuildContext context) {
+    final align = wide ? CrossAxisAlignment.start : CrossAxisAlignment.center;
+    final textAlign = wide ? TextAlign.left : TextAlign.center;
+
+    return Column(
+      crossAxisAlignment: align,
+      children: [
+        // Brand
+        Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            // Ambient Soft Gradient Glow Behind
             Container(
-              width: 250,
-              height: 210,
+              width: 38,
+              height: 38,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    primaryEmerald.withOpacity(isDark ? 0.25 : 0.18),
-                    Colors.transparent,
-                  ],
+                color: p.accent,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(Icons.add_rounded, color: Colors.white, size: 26),
+            ),
+            const SizedBox(width: 10),
+            Text('Apna Clinic',
+                style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: p.ink,
+                    letterSpacing: -0.2)),
+          ],
+        ),
+        SizedBox(height: wide ? 40 : 24),
+
+        // Headline
+        Text(
+          'See a doctor and get your lab tests, all online.',
+          textAlign: textAlign,
+          style: TextStyle(
+            fontSize: wide ? 50 : 32,
+            height: 1.08,
+            fontWeight: FontWeight.w800,
+            letterSpacing: wide ? -1.6 : -1.0,
+            color: p.ink,
+          ),
+        ),
+        const SizedBox(height: 16),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Text(
+            'Get an instant AI check, talk to a certified doctor on video, and keep track of your vitals at any hour.',
+            textAlign: textAlign,
+            style: TextStyle(fontSize: 16, height: 1.55, color: p.muted),
+          ),
+        ),
+        const SizedBox(height: 28),
+
+        // Actions
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          alignment: wide ? WrapAlignment.start : WrapAlignment.center,
+          children: [
+            SizedBox(
+              width: wide ? 190 : double.infinity,
+              height: 54,
+              child: FilledButton(
+                onPressed: onLogin,
+                style: FilledButton.styleFrom(
+                  backgroundColor: p.accent,
+                  foregroundColor: p.bg,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
+                child: const Text('Get started'),
               ),
             ),
-            // Center Rounded Visual Container
-            Container(
-              width: 260,
-              height: 220,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(32),
-                gradient: LinearGradient(
-                  colors: isDark
-                      ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
-                      : [const Color(0xFFE6F4EA), const Color(0xFFD1EBE1)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+            SizedBox(
+              width: wide ? 190 : double.infinity,
+              height: 54,
+              child: OutlinedButton(
+                onPressed: onSignUp,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: p.ink,
+                  side: BorderSide(color: p.border, width: 1.5),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(isDark ? 0.35 : 0.06),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(32),
-                child: Image.asset(
-                  'image.png',
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    // Refined Medical Graphic Fallback
-                    return Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? const Color(0xFF0F172A).withOpacity(0.6)
-                                  : Colors.white.withOpacity(0.85),
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: primaryTeal.withOpacity(0.15),
-                                  blurRadius: 16,
-                                ),
-                              ],
-                            ),
-                            child: Icon(
-                              Icons.health_and_safety_rounded,
-                              size: 56,
-                              color: isDark ? const Color(0xFF5EEAD4) : primaryTeal,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'AI Diagnostic Ready',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: isDark ? Colors.grey[400] : const Color(0xFF475569),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-            // Floating Glassmorphic Badge #1 (Top Right)
-            Positioned(
-              top: 10,
-              right: 0,
-              child: _buildGlassCard(
-                isDark: isDark,
-                icon: Icons.favorite,
-                iconColor: const Color(0xFFEF4444),
-                title: 'Heart Rate',
-                value: '72 bpm • Normal',
-              ),
-            ),
-            // Floating Glassmorphic Badge #2 (Bottom Left)
-            Positioned(
-              bottom: 12,
-              left: 0,
-              child: _buildGlassCard(
-                isDark: isDark,
-                icon: Icons.verified_user_rounded,
-                iconColor: const Color(0xFF10B981),
-                title: 'AI Diagnosis',
-                value: '99.4% Precision',
+                child: const Text('Create account'),
               ),
             ),
           ],
         ),
+        SizedBox(height: wide ? 44 : 32),
+
+        // Features
+        Container(
+          decoration: BoxDecoration(
+            color: p.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: p.border),
+          ),
+          child: Column(
+            children: [
+              _FeatureRow(p: p, icon: Icons.psychology_outlined, color: p.accent,
+                  title: 'AI analysis', subtitle: 'Describe your symptoms and get a first check in seconds'),
+              Divider(height: 1, color: p.border),
+              _FeatureRow(p: p, icon: Icons.videocam_outlined, color: const Color(0xFF3B82F6),
+                  title: 'Video visits', subtitle: 'Talk to one of 500+ verified doctors'),
+              Divider(height: 1, color: p.border),
+              _FeatureRow(p: p, icon: Icons.monitor_heart_outlined, color: p.alert,
+                  title: 'Live vitals', subtitle: 'Heart rate and readings tracked 24/7'),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FeatureRow extends StatelessWidget {
+  final _Pal p;
+  final IconData icon;
+  final Color color;
+  final String title, subtitle;
+  const _FeatureRow({required this.p, required this.icon, required this.color, required this.title, required this.subtitle});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: color, size: 22),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: p.ink)),
+                const SizedBox(height: 2),
+                Text(subtitle,
+                    style: TextStyle(fontSize: 13, height: 1.35, color: p.muted)),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
-  // ── Floating Glass Badge Helper ──
-  Widget _buildGlassCard({
-    required bool isDark,
-    required IconData icon,
-    required Color iconColor,
-    required String title,
-    required String value,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: isDark
-            ? const Color(0xFF1E293B).withOpacity(0.92)
-            : Colors.white.withOpacity(0.95),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? Colors.white10 : const Color(0xFFE2E8F0),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.35 : 0.08),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
+}
+
+// ───────────────────────── Hero ─────────────────────────
+
+class _Hero extends StatelessWidget {
+  final _Pal p;
+  const _Hero({required this.p});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: AspectRatio(
+          aspectRatio: 1,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // Image
+              Positioned.fill(
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(36),
+                    color: p.accentSoft,
+                    boxShadow: [
+                      BoxShadow(
+                        color: p.accent.withOpacity(0.18),
+                        blurRadius: 40,
+                        offset: const Offset(0, 20),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(36),
+                    child: Image.asset(
+                      'image.png',
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Center(
+                        child: Icon(Icons.health_and_safety_rounded,
+                            size: 96, color: p.accent),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              // AI badge (top left)
+              Positioned(
+                top: 18,
+                left: -10,
+                child: _Badge(
+                  p: p,
+                  icon: Icons.verified_rounded,
+                  color: p.accent,
+                  label: 'AI diagnosis',
+                  value: '99.4% precision',
+                ),
+              ),
+
+              // Live heart-rate panel (bottom)
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 16,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  decoration: BoxDecoration(
+                    color: p.surface.withOpacity(0.94),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: p.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(children: [
+                            Icon(Icons.favorite_rounded, size: 14, color: p.alert),
+                            const SizedBox(width: 6),
+                            Text('Heart rate',
+                                style: TextStyle(fontSize: 12, color: p.muted)),
+                          ]),
+                          const SizedBox(height: 2),
+                          RichText(
+                            text: TextSpan(
+                              style: TextStyle(color: p.ink),
+                              children: const [
+                                TextSpan(
+                                    text: '72',
+                                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+                                TextSpan(
+                                    text: ' bpm',
+                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: SizedBox(
+                          height: 48,
+                          child: _EcgLine(color: p.alert),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  final _Pal p;
+  final IconData icon;
+  final Color color;
+  final String label, value;
+  const _Badge({required this.p, required this.icon, required this.color, required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 8, 14, 8),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: p.border),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 16, offset: const Offset(0, 6)),
         ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, size: 14, color: iconColor),
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(color: color.withOpacity(0.14), shape: BoxShape.circle),
+            child: Icon(icon, size: 17, color: color),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w500,
-                  color: isDark ? Colors.grey[400] : const Color(0xFF64748B),
-                ),
-              ),
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
-                ),
-              ),
+              Text(label, style: TextStyle(fontSize: 11, color: p.muted)),
+              Text(value,
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: p.ink)),
             ],
           ),
         ],
       ),
     );
   }
-  // ── Feature Card Helper ──
-  Widget _buildFeatureCard({
-    required IconData icon,
-    required Color accentColor,
-    required String title,
-    required String subtitle,
-    required bool isDark,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: isDark ? Colors.grey[800]! : const Color(0xFFF1F5F9),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.15 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: accentColor.withOpacity(0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, size: 22, color: accentColor),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: isDark ? Colors.white : const Color(0xFF0F172A),
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w400,
-              color: isDark ? Colors.grey[400] : const Color(0xFF94A3B8),
-            ),
-          ),
-        ],
-      ),
+}
+
+// ───────────────────────── Animated ECG line ─────────────────────────
+
+class _EcgLine extends StatefulWidget {
+  final Color color;
+  const _EcgLine({required this.color});
+
+  @override
+  State<_EcgLine> createState() => _EcgLineState();
+}
+
+class _EcgLineState extends State<_EcgLine> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, __) => CustomPaint(painter: _EcgPainter(_c.value, widget.color)),
     );
   }
-  // ── Dot Indicator Helper ──
-  Widget _buildDot(bool isDark) {
-    return Container(
-      width: 7,
-      height: 6,
-      decoration: BoxDecoration(
-        color: isDark ? Colors.grey[700] : const Color(0xFFCBD5E1),
-        borderRadius: BorderRadius.circular(3),
-      ),
+}
+
+class _EcgPainter extends CustomPainter {
+  final double t;
+  final Color color;
+  _EcgPainter(this.t, this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const beats = 2;
+    final bw = size.width / beats;
+    final mid = size.height * 0.55;
+    final path = Path()..moveTo(0, mid);
+
+    for (var i = 0; i < beats; i++) {
+      final x = i * bw;
+      void pt(double fx, double fy) =>
+          path.lineTo(x + bw * fx, mid - size.height * fy);
+      pt(.10, 0);
+      pt(.16, .10);
+      pt(.22, 0);
+      pt(.34, 0);
+      pt(.38, -.12);
+      pt(.43, .45);
+      pt(.48, -.22);
+      pt(.53, 0);
+      pt(.66, 0);
+      pt(.74, .16);
+      pt(.82, 0);
+      pt(1, 0);
+    }
+
+    final metric = path.computeMetrics().first;
+    final len = metric.length;
+    final head = len * t;
+    final tail = (head - len * 0.4).clamp(0.0, len);
+
+    // faint full trace
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..color = color.withOpacity(0.18),
     );
+
+    // bright moving segment
+    canvas.drawPath(
+      metric.extractPath(tail, head),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.6
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..color = color,
+    );
+
+    // leading dot
+    final tangent = metric.getTangentForOffset(head);
+    if (tangent != null) {
+      canvas.drawCircle(tangent.position, 6, Paint()..color = color.withOpacity(0.25));
+      canvas.drawCircle(tangent.position, 3.2, Paint()..color = color);
+    }
   }
+
+  @override
+  bool shouldRepaint(_EcgPainter old) => old.t != t || old.color != color;
 }
